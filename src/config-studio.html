@@ -223,7 +223,16 @@ table.grid input:hover,table.grid select:hover{border-color:var(--line)}
 @media (max-width:1020px){ html,body{height:auto} .app{grid-template-columns:1fr;height:auto} .col{overflow:visible} .viewport{min-height:420px} .center{order:-1} }
 @media (max-width:600px){ .chipname{top:auto;bottom:26px;inset-inline-end:10px;max-width:calc(100% - 20px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .hint{display:none} .axes{bottom:6px} }
 #prHxWrap{position:relative;overflow:hidden;border-radius:10px;box-shadow:0 2px 14px rgba(0,0,0,.25);background:#eef0f2}#prHx{position:absolute;top:0;left:0;width:1440px;height:900px;border:0;transform-origin:0 0}[dir=rtl] #prHx{left:auto;right:0;transform-origin:100% 0}#prHxBusy{position:absolute;top:8px;inset-inline-start:8px;background:#fff;padding:3px 8px;border-radius:6px;line-height:1.4}.prparts{display:flex;flex-direction:column;gap:2px;max-height:220px;overflow:auto;padding:4px 0}.prparts b{margin-top:6px}.prparts .sw{width:12px;height:12px;border-radius:3px;flex:0 0 auto}#prModelSide{display:flex;flex-direction:column;gap:8px}
-.prAng,.prA3b{display:flex;flex-direction:column;gap:8px;padding:10px 0;border-top:1px solid var(--line,#ddd)}.prAng[hidden],.prA3b[hidden]{display:none}#prA3v{flex-wrap:wrap;border-radius:16px}
+.prAng,.prA3b{display:flex;flex-direction:column;gap:8px;padding:10px 0;border-top:1px solid var(--line,#ddd)}.prAng[hidden],.prA3b[hidden]{display:none}
+.measview{flex:1;min-height:480px;height:calc(100vh - 120px);display:flex;gap:12px;min-width:0}.measview[hidden]{display:none}
+.mzmain{flex:1;min-width:0;display:flex}.mzwrap{position:relative;flex:1;min-height:420px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--viewport)}
+#mzCanvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}#mzLabels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.mzl{position:absolute;transform:translate(-50%,-50%);font:600 11px var(--f-mono);padding:1px 6px;border-radius:999px;background:rgba(255,255,255,.92);border:1px solid;white-space:nowrap}.mzl.big{font-size:13px;padding:2px 8px}.mzl.live{opacity:.9}
+.mzhint{position:absolute;top:10px;inset-inline-start:12px;display:flex;gap:10px;align-items:baseline;background:rgba(255,255,255,.88);padding:5px 12px;border-radius:999px;pointer-events:none;font-size:13px}
+.mzside{width:310px;flex:none;display:flex;flex-direction:column;gap:10px;overflow:auto;padding:2px 4px 12px}.mzblk{display:flex;flex-direction:column;gap:6px}.mzwrapseg{flex-wrap:wrap;border-radius:14px}
+.mzlist{display:flex;flex-direction:column;gap:8px}.mzrow{border:1px solid var(--line);border-radius:12px;padding:8px 10px;background:var(--panel);display:flex;flex-direction:column;gap:4px}.mzrh{display:flex;justify-content:space-between;gap:8px;align-items:center}.mzrh b{font-size:13px}
+.mzg{display:flex;gap:12px;font:600 13px var(--f-mono)}.mzd{font-weight:700;font-size:14px}
+@media (max-width:900px){.measview{flex-direction:column;height:auto}.mzwrap{min-height:60vh}.mzside{width:auto}}#prA3v{flex-wrap:wrap;border-radius:16px}
 </style>
 
 <div class="app" id="app">
@@ -294,7 +303,7 @@ table.grid input:hover,table.grid select:hover{border-color:var(--line)}
 
   <main class="center">
     <div class="bar">
-      <span class="seg" id="segPage"><button type="button" data-v="sketch" data-t="pageSketch"></button><button type="button" data-v="3d" data-t="page3d"></button><button type="button" data-v="map" data-t="pageMap"></button></span>
+      <span class="seg" id="segPage"><button type="button" data-v="sketch" data-t="pageSketch"></button><button type="button" data-v="3d" data-t="page3d"></button><button type="button" data-v="meas" data-t="pageMeas"></button><button type="button" data-v="map" data-t="pageMap"></button></span>
       <div class="row">
         <span class="seg" id="segHist"><button type="button" id="btnUndo" title="Ctrl+Z"><span aria-hidden="true" class="ico">↶</span> <span data-t="undo"></span></button><button type="button" id="btnRedo" title="Ctrl+Shift+Z"><span aria-hidden="true" class="ico">↷</span> <span data-t="redo"></span></button></span>
         <button type="button" class="btn solid" id="btnAuto" data-t="auto"></button>
@@ -356,6 +365,21 @@ table.grid input:hover,table.grid select:hover{border-color:var(--line)}
       <p class="fine" data-t="gIntro"></p>
       <div class="gcanvas" id="gCanvas" dir="ltr"><div id="gWorld"></div>
         <div class="gedit" id="gEdit" hidden><div id="gEditBody"></div></div></div>
+    </div>
+    <div class="measview" id="measView" hidden>
+      <div class="mzmain"><div class="mzwrap" id="mzWrap"><canvas id="mzCanvas"></canvas><div id="mzLabels" aria-hidden="true"></div><div class="mzhint"><b id="mzHint"></b><span id="mzOver" class="fine"></span></div></div></div>
+      <aside class="mzside">
+        <div class="row"><span class="lab" data-t="mzSrcT"></span><span class="seg" id="mzSrc"><button type="button" data-v="sketch" data-t="prSrcSk"></button><button type="button" data-v="work" data-t="prSrcW"></button></span></div>
+        <div class="row"><span class="lab" data-t="mzShapeT"></span><span class="seg" id="mzShape"><button type="button" data-v="detail" data-t="skModeD"></button><button type="button" data-v="block" data-t="skModeB"></button></span></div>
+        <div class="mzblk"><span class="lab" data-t="mzModeT"></span><span class="seg mzwrapseg" id="mzMode"><button type="button" data-v="pp" data-t="mzPP"></button><button type="button" data-v="obj" data-t="mzObj"></button><button type="button" data-v="size" data-t="mzSize"></button></span></div>
+        <div class="mzblk" id="mzSnapRow"><span class="lab" data-t="mzSnapT"></span><span class="seg mzwrapseg" id="mzSnap"><button type="button" data-v="surf" data-t="mzSurf"></button><button type="button" data-v="vert" data-t="mzVert"></button><button type="button" data-v="center" data-t="mzCenter"></button></span></div>
+        <div class="mzblk"><span class="lab" data-t="mzViewT"></span><span class="seg mzwrapseg" id="mzViews"><button type="button" data-v="iso" data-t="prIso"></button><button type="button" data-v="front" data-t="vFront"></button><button type="button" data-v="side" data-t="vSide"></button><button type="button" data-v="top" data-t="vTop"></button></span></div>
+        <div class="row" id="mzHidRow" hidden><span class="fine" id="mzHidN"></span><button type="button" class="btn small" id="mzShowAll" data-t="mzShowAllB"></button></div>
+        <p class="fine" data-t="mzHelp"></p>
+        <div class="head"><span class="lab" data-t="mzListT"></span><div class="row"><button type="button" class="btn small" id="mzCopy" data-t="mzCopyB"></button><button type="button" class="btn small danger" id="mzClear" data-t="mzClearB"></button></div></div>
+        <p class="fine" id="mzEmpty" data-t="mzEmptyT"></p>
+        <div id="mzList" class="mzlist"></div>
+      </aside>
     </div>
     <div class="mapview" id="mapView" hidden>
       <div class="bar"><button type="button" class="btn small solid" id="mapToGraph" data-t="mapToGraph"></button><button type="button" class="btn small" id="mapImport" data-t="mapImport"></button><span class="seg" id="segMapKind"><button type="button" data-v="all" data-t="mapAll"></button><button type="button" data-v="data" data-t="k_data"></button><button type="button" data-v="power" data-t="k_power"></button><button type="button" data-v="water" data-t="k_water"></button><button type="button" data-v="mech" data-t="k_mech"></button><button type="button" data-v="other" data-t="k_other"></button></span></div>
